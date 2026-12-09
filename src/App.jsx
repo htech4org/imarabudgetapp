@@ -16,6 +16,7 @@ import MyTeam from './screens/MyTeam'
 import FreeHome from './screens/FreeHome'
 import JourneyLeaderboardScreen from './screens/JourneyLeaderboardScreen'
 import Survey from './screens/Survey'
+import BecomeMentor from './screens/BecomeMentor'
 import Mirror from './screens/Mirror'
 import Journey from './screens/Journey'
 import Toolkit from './screens/Toolkit'
@@ -671,6 +672,7 @@ export default function App() {
           womanId={womanId}
           onSelectLeaderboard={() => setAppChoice('leaderboard')}
           onSelectSurvey={() => setAppChoice('survey')}
+          onSelectMentor={() => setAppChoice('mentor')}
           onContinueReading={continueReading}
           onSelectBudget={() => setAppChoice('budget')}
           onSelectReading={() => setAppChoice('reading')}
@@ -707,6 +709,16 @@ export default function App() {
       <>
         {homeBar}
         <Mirror saved={freeInfo?.mirror} isPaid onSave={saveMirror} onSignOut={signOut} />
+        {toastEl}
+      </>
+    )
+  }
+
+  if (appChoice === 'mentor') {
+    return (
+      <>
+        {homeBar}
+        <BecomeMentor womanId={womanId} onDone={() => setAppChoice(null)} />
         {toastEl}
       </>
     )

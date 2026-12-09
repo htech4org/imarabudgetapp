@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CREED } from '../lib/constants'
 import SurveyTile, { useSurveyOpen } from '../components/SurveyCard'
+import MentorTile, { useMentorInterest } from '../components/MentorTile'
 
 // Foundation Arc classes have ended. Set to true to show its Tuesday link again.
 const FOUNDATION_ARC_ACTIVE = false
@@ -48,8 +49,9 @@ const lagosNow = () => {
 export default function Home({
   firstName, isMentor, dayOfMonth, daysInMonth, monthName, money: m, reading, renewal,
   onSelectBudget, onSelectReading, onSelectTeam, onSelectToolkit, onSelectTuesday, onSelectQuiz, quizzes, onContinueReading, leaderHome, onSelectLeader, assistantInfo, onSelectAssist, recruiter, onSelectRecruiter, onRegisterRecruiter,
-  journey, onSelectJourney, mirror, onSelectMirror, replay, womanId, onSelectLeaderboard, onSelectSurvey,
+  journey, onSelectJourney, mirror, onSelectMirror, replay, womanId, onSelectLeaderboard, onSelectSurvey, onSelectMentor,
 }) {
+  const mentorInterest = useMentorInterest(womanId)
   const surveyOpen = useSurveyOpen(womanId) && Boolean(onSelectSurvey)
   const [confirmRec, setConfirmRec] = useState(false)
   // The Journey leaderboard tile shows only while the leaderboard is open (database decides).
@@ -296,6 +298,7 @@ export default function Home({
               <span><b>journey leaderboard</b><small>Top teams and Imarians</small></span>
             </button>
           )}
+          {mentorInterest?.visible && onSelectMentor && <MentorTile state={mentorInterest} onOpen={onSelectMentor} />}
           {assistantInfo?.is_assistant && onSelectAssist && (
             <button type="button" className="home-tile wide" onClick={onSelectAssist}>
               <span className="home-ic">✅</span>

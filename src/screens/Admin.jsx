@@ -124,7 +124,7 @@ function Console({ data, password, onRefresh, busy, onLock }) {
         </div>
         <div className="admin-bar-inner" style={{ paddingTop: 0, marginTop: 6 }}>
           <div className="adm-tabs">
-            {[['budget', 'Budget'], ['reading', 'Book Reading'], ['mentors', 'Mentors'], ['attendance', 'Attendance'], ['quizzes', 'Quizzes'], ['recruiters', 'Recruiters'], ['mirror', 'Mirror'], ['journey', 'Journey'], ['stories', 'Stories'], ['structure', 'Structure'], ['access', 'Access']].map(([k, label]) => (
+            {[['budget', 'Budget'], ['reading', 'Book Reading'], ['mentors', 'Mentors'], ['attendance', 'Attendance'], ['quizzes', 'Quizzes'], ['recruiters', 'Recruiters'], ['mirror', 'Mirror'], ['journey', 'Journey'], ['stories', 'Stories'], ['mentor_interest', 'Mentor interest'], ['structure', 'Structure'], ['access', 'Access']].map(([k, label]) => (
               <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
             ))}
           </div>
@@ -147,6 +147,8 @@ function Console({ data, password, onRefresh, busy, onLock }) {
         <JourneyAdminTab password={password} />
       ) : tab === 'stories' ? (
         <StoriesTab password={password} />
+      ) : tab === 'mentor_interest' ? (
+        <MentorInterestTab password={password} />
       ) : tab === 'structure' ? (
         <OrgTree password={password} />
       ) : tab === 'access' ? (
@@ -877,6 +879,43 @@ function AllAnswers({ a, media }) {
       <button type="button" className="btn-link" onClick={() => setOpen(!open)}>{open ? 'Hide all answers' : 'All answers'}</button>
       {open && rows.map(([l, t]) => (
         <p key={l} style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45 }}><span className="tiny muted">{l}</span><br />{t}</p>
+      ))}
+    </div>
+  )
+}
+
+function MentorInterestTab({ password }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    rpc('imara_admin_mentor_interest', { p_admin_password: password }).then(setData).catch((e) => setError(e.message))
+  }, [password])
+  if (error) return <div className="admin"><div className="error-note">{error}</div></div>
+  if (!data) return <div className="admin"><p className="small muted">Loading…</p></div>
+  const rows = data.rows || []
+  const listText = `Mentor interest (${rows.length})\n` + rows.map((r, i) => `${i + 1}. ${r.first_name}${r.mentor_name ? ` (${r.mentor_name}'s team)` : ''} - ${r.current_avg ?? r.applied_avg ?? '-'}%`).join('\n')
+  const copy = async () => { try { await navigator.clipboard.writeText(listText); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* ignore */ } }
+  return (
+    <div className="admin">
+      <div className="row-between" style={{ alignItems: 'center', marginBottom: 10 }}>
+        <b style={{ fontSize: 15 }}>Mentor interest · {rows.length} {rows.length === 1 ? 'woman' : 'women'}</b>
+        {rows.length > 0 && <button type="button" className="btn btn-sm btn-soft" onClick={copy}>{copied ? 'Copied' : 'Copy list'}</button>}
+      </div>
+      <p className="tiny muted" style={{ margin: '0 0 12px' }}>Women need a Journey average of {data.min}% to apply. This is interest only. You decide who becomes a mentor.</p>
+      {rows.length === 0 && <p className="small muted">Nobody yet.</p>}
+      {rows.map((r) => (
+        <div key={r.woman_id} className="card" style={{ marginBottom: 10, padding: 12 }}>
+          <div className="row-between" style={{ gap: 8, alignItems: 'center' }}>
+            <b style={{ fontSize: 13.5 }}>{r.first_name}{r.mentor_name ? <span className="tiny muted"> · {r.mentor_name}'s team</span> : null}</b>
+            <b style={{ fontSize: 16 }}>{r.current_avg ?? '-'}%</b>
+          </div>
+          <p className="tiny muted" style={{ margin: '4px 0 0' }}>
+            Applied {shortDate(String(r.applied_at).slice(0, 10))} at {r.applied_avg ?? '-'}%{r.current_avg != null && r.applied_avg != null && r.current_avg !== r.applied_avg ? ` · now ${r.current_avg}%` : ''}
+          </p>
+          {r.reason && <p style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.5 }}>{r.reason}</p>}
+          {r.phone && <a className="btn-link" style={{ display: 'inline-block', marginTop: 8 }} href={`https://wa.me/${String(r.phone).replace(/\D/g, '')}`} target="_blank" rel="noreferrer">Message her on WhatsApp</a>}
+        </div>
       ))}
     </div>
   )
@@ -2083,7 +2122,8 @@ const cellStyle = (n, picked, partial) => ({
   boxSizing: 'border-box',
   outline: picked ? '2px solid var(--maroon-900, #4C050B)' : 'none',
 })
-const GRID = { display: 'grid', gridTemplateColumns: 'minmax(70px,1fr) repeat(6, 32px) 38px', gap: 4, alignItems: 'center' }
+const NW = 7       // how many Journey weeks the grid shows (the database setting 'journey_weeks' must match)
+const GRID = { display: 'grid', gridTemplateColumns: `minmax(70px,1fr) repeat(${NW}, 29px) 36px`, gap: 4, alignItems: 'center' }
 
 const wkScore = (r, i) => {
   const w = (r.weeks || [])[i]
@@ -2138,7 +2178,7 @@ function JourneyAdminTab({ password }) {
     const mentors = rows.filter((r) => r.is_mentor && !r.is_trybe_leader)
     const mk = (key, head, members, extra) => {
       const list = [...members].sort(byLowest)
-      const wkAvg = [0, 1, 2, 3, 4, 5].map((i) => avgOfList(list.map((m) => wkScore(m, i))))
+      const wkAvg = Array.from({ length: NW }, (_, i) => i).map((i) => avgOfList(list.map((m) => wkScore(m, i))))
       return {
         key, head, members: list, wkAvg, avg: avgOfList(list.map(rowAvg)), last: avgOfList(list.map(scoreOf)),
         low: list.filter((m) => needs(m)).length, ...extra,
@@ -2189,7 +2229,7 @@ function JourneyAdminTab({ password }) {
             {opts.tag && <span style={{ opacity: 0.55, fontSize: 11 }}> {opts.tag}</span>}
             {dropping && <span style={{ color: 'var(--wine)', fontSize: 11 }}> ▼</span>}
           </span>
-          {[0, 1, 2, 3, 4, 5].map((i) => {
+          {Array.from({ length: NW }, (_, i) => i).map((i) => {
             const n = i < cur ? wkScore(r, i) : null
             const partial = n != null && !isDone(r, i)
             const isP = picked && pick.week === i
@@ -2229,7 +2269,7 @@ function JourneyAdminTab({ password }) {
   const colHead = (
     <div style={{ ...GRID, marginBottom: 4 }}>
       <span />
-      {[1, 2, 3, 4, 5, 6].map((w) => (
+      {Array.from({ length: NW }, (_, i) => i + 1).map((w) => (
         <span key={w} className="tiny muted" style={{ textAlign: 'center', fontWeight: w === cur ? 700 : 400 }}>W{w}{w === cur && !weekDone ? '*' : ''}</span>
       ))}
       <span className="tiny muted" style={{ textAlign: 'center' }}>Avg</span>
@@ -2238,7 +2278,7 @@ function JourneyAdminTab({ password }) {
   const avgRow = (label, g) => (
     <div style={{ ...GRID, marginBottom: 6, paddingBottom: 6, borderBottom: '1px solid var(--line)' }}>
       <b style={{ fontSize: 12.5, paddingLeft: 4 }}>{label}</b>
-      {[0, 1, 2, 3, 4, 5].map((i) => {
+      {Array.from({ length: NW }, (_, i) => i).map((i) => {
         const n = i < cur ? g.wkAvg[i] : null
         return <span key={i} style={{ ...cellStyle(n, false, n != null && i + 1 >= cur && cur > 0 && !weekDone), cursor: 'default' }}>{n == null ? '–' : n}</span>
       })}
@@ -2250,7 +2290,7 @@ function JourneyAdminTab({ password }) {
     <div className="admin">
       <div className="panel">
         <div className="row-between" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <span className="small" style={{ fontWeight: 700 }}>IMARA Journey{cur ? ` · week ${cur} of 6` : ''} · {rows.length} women</span>
+          <span className="small" style={{ fontWeight: 700 }}>IMARA Journey{cur ? ` · week ${cur} of ${NW}` : ''} · {rows.length} women</span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {seg('team', 'By team')}{seg('score', 'By score')}{seg('follow', 'Needs follow-up')}
             <button className="btn btn-sm btn-soft" onClick={load}>Refresh</button>
