@@ -17,7 +17,7 @@ export function useMentorInterest(womanId) {
 
 /** Home tile, placed right after the Journey leaderboard tile. Gold when she can apply, green once she has. */
 export default function MentorTile({ state, onOpen }) {
-  const { applied, qualifies, average, min } = state
+  const { applied, qualifies, average, min, is_mentor: isMentor } = state
   const skin = applied
     ? { background: '#EAF3DE', border: '1.5px solid #639922' }
     : qualifies
@@ -30,7 +30,7 @@ export default function MentorTile({ state, onOpen }) {
     <button type="button" className="home-tile" onClick={onOpen} style={skin}>
       <span className="home-ic">{applied ? '✅' : '🌟'}</span>
       <span>
-        <b>become a mentor</b>
+        <b>{isMentor ? 'continue as a mentor' : 'become a mentor'}</b>
         <small>{line}</small>
         {!applied && !qualifies && average != null && (
           <span style={{ display: 'block', position: 'relative', height: 6, borderRadius: 9, background: '#F0DCC6', marginTop: 8 }}>
