@@ -31,6 +31,7 @@ export default function BecomeMentor({ womanId, onDone }) {
     try { await rpc(fn, args); await load() } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
 
+  const isM = Boolean(st?.is_mentor)
   const hero = (title, sub) => (
     <div className="home-hero">
       <div className="home-eyebrow">✦ New cohort</div>
@@ -42,7 +43,7 @@ export default function BecomeMentor({ womanId, onDone }) {
   if (!st) {
     return (
       <div className="shell fade-in home"><style>{CSS}</style>
-        {hero('become a mentor', 'Lead a team of five in the next IMARA cohort.')}
+        {hero(isM ? 'continue as a mentor' : 'become a mentor', isM ? 'Keep leading your team in the next IMARA cohort.' : 'Lead a team of five in the next IMARA cohort.')}
         <div className="home-body">{error ? <div className="error-note">{error}</div> : <p className="small muted">Loading…</p>}</div>
       </div>
     )
@@ -50,7 +51,7 @@ export default function BecomeMentor({ womanId, onDone }) {
   if (!st.visible) {
     return (
       <div className="shell fade-in home"><style>{CSS}</style>
-        {hero('become a mentor', 'Lead a team of five in the next IMARA cohort.')}
+        {hero(isM ? 'continue as a mentor' : 'become a mentor', isM ? 'Keep leading your team in the next IMARA cohort.' : 'Lead a team of five in the next IMARA cohort.')}
         <div className="home-body">
           <div style={card}><p style={{ ...soft, margin: 0 }}>This is not open for your account right now.</p></div>
           <button type="button" style={{ ...btn, background: '#F0DCC6', color: '#4C050B' }} onClick={onDone}>Back to Home</button>
@@ -82,7 +83,7 @@ export default function BecomeMentor({ womanId, onDone }) {
 
   return (
     <div className="shell fade-in home"><style>{CSS}</style>
-      {hero('become a mentor', 'Lead a team of five in the next IMARA cohort.')}
+      {hero(isM ? 'continue as a mentor' : 'become a mentor', isM ? 'Keep leading your team in the next IMARA cohort.' : 'Lead a team of five in the next IMARA cohort.')}
       <div className="home-body">
         <div style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -103,19 +104,19 @@ export default function BecomeMentor({ womanId, onDone }) {
         {qualifies ? (
           <>
             <div style={card}>
-              {[['🤝', 'Lead a team of five'], ['📅', 'Hold the weekly Mastermind with your team'], ['📲', 'Follow up within 48 hours when someone misses']].map(([i, t]) => (
+              {[['🤝', isM ? 'Keep leading a team of five' : 'Lead a team of five'], ['📅', 'Hold the weekly Mastermind with your team'], ['📲', 'Follow up within 48 hours when someone misses']].map(([i, t]) => (
                 <div key={t} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 13.5 }}><span>{i}</span><span>{t}</span></div>
               ))}
             </div>
             <div style={card}>
               <div style={{ ...soft, marginBottom: 6 }}>In one line, why do you want to lead? (optional)</div>
-              <textarea value={why} maxLength={300} rows={3} onChange={(e) => setWhy(e.target.value)} placeholder="I want to be the sister who shows others how..."
+              <textarea value={why} maxLength={300} rows={3} onChange={(e) => setWhy(e.target.value)} placeholder={isM ? 'I want to keep leading because...' : 'I want to be the sister who shows others how...'}
                 style={{ width: '100%', border: '1px solid #E5CBB0', borderRadius: 10, padding: 10, fontSize: 14, fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical' }} />
             </div>
             {error && <div className="error-note">{error}</div>}
             <button type="button" disabled={busy} style={{ ...btn, background: '#DD8E0D', color: '#2b0306' }}
               onClick={() => act('imara_mentor_interest_submit', { p_woman_id: womanId, p_reason: why })}>
-              {busy ? 'Saving…' : 'Yes, I want to be a mentor'}
+              {busy ? 'Saving…' : (isM ? 'Yes, I want to keep leading' : 'Yes, I want to be a mentor')}
             </button>
             <p style={{ ...soft, textAlign: 'center', marginTop: 8 }}>This tells us you are interested. It is not a promise of a place, and we will confirm with you.</p>
           </>
