@@ -894,7 +894,7 @@ function MentorInterestTab({ password }) {
   if (error) return <div className="admin"><div className="error-note">{error}</div></div>
   if (!data) return <div className="admin"><p className="small muted">Loading…</p></div>
   const rows = data.rows || []
-  const listText = `Mentor interest (${rows.length})\n` + rows.map((r, i) => `${i + 1}. ${r.first_name}${r.mentor_name ? ` (${r.mentor_name}'s team)` : ''} - ${r.current_avg ?? r.applied_avg ?? '-'}%`).join('\n')
+  const listText = `Mentor interest (${rows.length})\n` + rows.map((r, i) => `${i + 1}. ${r.first_name}${r.is_mentor ? ' (current mentor)' : r.mentor_name ? ` (${r.mentor_name}'s team)` : ''} - ${r.current_avg ?? r.applied_avg ?? '-'}%`).join('\n')
   const copy = async () => { try { await navigator.clipboard.writeText(listText); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* ignore */ } }
   return (
     <div className="admin">
@@ -907,7 +907,7 @@ function MentorInterestTab({ password }) {
       {rows.map((r) => (
         <div key={r.woman_id} className="card" style={{ marginBottom: 10, padding: 12 }}>
           <div className="row-between" style={{ gap: 8, alignItems: 'center' }}>
-            <b style={{ fontSize: 13.5 }}>{r.first_name}{r.mentor_name ? <span className="tiny muted"> · {r.mentor_name}'s team</span> : null}</b>
+            <b style={{ fontSize: 13.5 }}>{r.first_name}{r.is_mentor ? <span className="tiny" style={{ marginLeft: 6, padding: '1px 7px', borderRadius: 8, background: '#FDF0D6', color: '#633806', fontWeight: 700 }}>current mentor</span> : r.mentor_name ? <span className="tiny muted"> · {r.mentor_name}'s team</span> : null}</b>
             <b style={{ fontSize: 16 }}>{r.current_avg ?? '-'}%</b>
           </div>
           <p className="tiny muted" style={{ margin: '4px 0 0' }}>
