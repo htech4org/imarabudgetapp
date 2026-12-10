@@ -104,7 +104,7 @@ export default function BecomeMentor({ womanId, onDone }) {
         {qualifies ? (
           <>
             <div style={card}>
-              {[['🤝', isM ? 'Keep leading a team of five' : 'Lead a team of five'], ['📅', 'Hold the weekly Mastermind with your team'], ['📲', 'Follow up within 48 hours when someone misses']].map(([i, t]) => (
+              {[['🤝', isM ? 'Keep leading a team of five' : 'Lead a team of five'], ['📅', 'Hold the weekly Mastermind with your team'], ['📲', 'Follow up within 48 hours when someone misses'], ['🎓', 'Your mentor certificate is ₦5,000']].map(([i, t]) => (
                 <div key={t} style={{ display: 'flex', gap: 8, padding: '6px 0', fontSize: 13.5 }}><span>{i}</span><span>{t}</span></div>
               ))}
             </div>
@@ -118,7 +118,7 @@ export default function BecomeMentor({ womanId, onDone }) {
               onClick={() => act('imara_mentor_interest_submit', { p_woman_id: womanId, p_reason: why })}>
               {busy ? 'Saving…' : (isM ? 'Yes, I want to keep leading' : 'Yes, I want to be a mentor')}
             </button>
-            <p style={{ ...soft, textAlign: 'center', marginTop: 8 }}>This tells us you are interested. It is not a promise of a place, and we will confirm with you.</p>
+            <p style={{ ...soft, textAlign: 'center', marginTop: 8 }}>Applying costs nothing. It tells us you are interested, and is not a promise of a place. We will confirm with you.</p>
           </>
         ) : (
           <button type="button" style={{ ...btn, background: '#F0DCC6', color: '#8a5a4a' }} onClick={onDone}>Apply when you reach {min}%</button>
