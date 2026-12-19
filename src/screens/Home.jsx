@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CREED } from '../lib/constants'
 import SurveyTile, { useSurveyOpen } from '../components/SurveyCard'
 import MentorTile, { useMentorInterest } from '../components/MentorTile'
+import BudgetTaskCard, { useBudgetTask } from '../components/BudgetTaskCard'
 
 // Foundation Arc classes have ended. Set to true to show its Tuesday link again.
 const FOUNDATION_ARC_ACTIVE = false
@@ -49,9 +50,10 @@ const lagosNow = () => {
 export default function Home({
   firstName, isMentor, dayOfMonth, daysInMonth, monthName, money: m, reading, renewal,
   onSelectBudget, onSelectReading, onSelectTeam, onSelectToolkit, onSelectTuesday, onSelectQuiz, quizzes, onContinueReading, leaderHome, onSelectLeader, assistantInfo, onSelectAssist, recruiter, onSelectRecruiter, onRegisterRecruiter,
-  journey, onSelectJourney, mirror, onSelectMirror, replay, womanId, onSelectLeaderboard, onSelectSurvey, onSelectMentor,
+  journey, onSelectJourney, mirror, onSelectMirror, replay, womanId, onSelectLeaderboard, onSelectSurvey, onSelectMentor, onSelectBudgetTask,
 }) {
   const mentorInterest = useMentorInterest(womanId)
+  const budgetTask = useBudgetTask(womanId)
   const surveyOpen = useSurveyOpen(womanId) && Boolean(onSelectSurvey)
   const [confirmRec, setConfirmRec] = useState(false)
   // The Journey leaderboard tile shows only while the leaderboard is open (database decides).
@@ -227,6 +229,8 @@ export default function Home({
             </div>
           </div>
         )}
+
+        {budgetTask?.visible && onSelectBudgetTask && <BudgetTaskCard state={budgetTask} onOpen={onSelectBudgetTask} />}
 
         {onSelectQuiz && quizToDo && (
           <button type="button" className="home-quiz" onClick={onSelectQuiz}>

@@ -3,6 +3,7 @@ import { CREED } from '../lib/constants'
 import LeaderReport from '../components/LeaderReport'
 import AssistantCard from '../components/AssistantCard'
 import JourneyTeam from '../components/JourneyTeam'
+import BudgetReview from '../components/BudgetReview'
 
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August',
   'September','October','November','December']
@@ -104,6 +105,7 @@ export default function MyTeam({ womanId, onError, onNotice, mentorName, data, b
         <div className="stack" style={{ gap: 12 }}>
           {womanId && <AssistantCard womanId={womanId} onError={onError} onNotice={onNotice} />}
           {womanId && <LeaderReport womanId={womanId} onError={onError} onNotice={onNotice} />}
+          {womanId && <BudgetReview womanId={womanId} onError={onError} />}
           {womanId && <JourneyTeam womanId={womanId} mode="mentor" />}
           <TeamLink link={data.team_link} busy={busy} onSave={onSetTeamLink} />
           <SistersConnectSetup weekday={sisters_connect_weekday} busy={busy} onSet={onSetWeekday} />
