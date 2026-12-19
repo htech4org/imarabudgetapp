@@ -17,6 +17,7 @@ import FreeHome from './screens/FreeHome'
 import JourneyLeaderboardScreen from './screens/JourneyLeaderboardScreen'
 import Survey from './screens/Survey'
 import BecomeMentor from './screens/BecomeMentor'
+import JanuaryBudget from './screens/JanuaryBudget'
 import Mirror from './screens/Mirror'
 import Journey from './screens/Journey'
 import Toolkit from './screens/Toolkit'
@@ -673,6 +674,7 @@ export default function App() {
           onSelectLeaderboard={() => setAppChoice('leaderboard')}
           onSelectSurvey={() => setAppChoice('survey')}
           onSelectMentor={() => setAppChoice('mentor')}
+          onSelectBudgetTask={() => setAppChoice('budgettask')}
           onContinueReading={continueReading}
           onSelectBudget={() => setAppChoice('budget')}
           onSelectReading={() => setAppChoice('reading')}
@@ -709,6 +711,16 @@ export default function App() {
       <>
         {homeBar}
         <Mirror saved={freeInfo?.mirror} isPaid onSave={saveMirror} onSignOut={signOut} />
+        {toastEl}
+      </>
+    )
+  }
+
+  if (appChoice === 'budgettask') {
+    return (
+      <>
+        {homeBar}
+        <JanuaryBudget womanId={womanId} onDone={() => setAppChoice(null)} />
         {toastEl}
       </>
     )
