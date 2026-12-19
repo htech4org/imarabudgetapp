@@ -124,7 +124,7 @@ function Console({ data, password, onRefresh, busy, onLock }) {
         </div>
         <div className="admin-bar-inner" style={{ paddingTop: 0, marginTop: 6 }}>
           <div className="adm-tabs">
-            {[['budget', 'Budget'], ['reading', 'Book Reading'], ['mentors', 'Mentors'], ['attendance', 'Attendance'], ['quizzes', 'Quizzes'], ['recruiters', 'Recruiters'], ['mirror', 'Mirror'], ['journey', 'Journey'], ['stories', 'Stories'], ['mentor_interest', 'Mentor interest'], ['structure', 'Structure'], ['access', 'Access']].map(([k, label]) => (
+            {[['budget', 'Budget'], ['reading', 'Book Reading'], ['mentors', 'Mentors'], ['attendance', 'Attendance'], ['quizzes', 'Quizzes'], ['recruiters', 'Recruiters'], ['mirror', 'Mirror'], ['journey', 'Journey'], ['stories', 'Stories'], ['mentor_interest', 'Mentor interest'], ['budgets', 'January budgets'], ['structure', 'Structure'], ['access', 'Access']].map(([k, label]) => (
               <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
             ))}
           </div>
@@ -149,6 +149,8 @@ function Console({ data, password, onRefresh, busy, onLock }) {
         <StoriesTab password={password} />
       ) : tab === 'mentor_interest' ? (
         <MentorInterestTab password={password} />
+      ) : tab === 'budgets' ? (
+        <BudgetsTab password={password} />
       ) : tab === 'structure' ? (
         <OrgTree password={password} />
       ) : tab === 'access' ? (
@@ -880,6 +882,74 @@ function AllAnswers({ a, media }) {
       {open && rows.map(([l, t]) => (
         <p key={l} style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45 }}><span className="tiny muted">{l}</span><br />{t}</p>
       ))}
+    </div>
+  )
+}
+
+function BudgetsTab({ password }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [openKey, setOpenKey] = useState(null)
+  const [links, setLinks] = useState({ w: '', p: '' })
+  const [note, setNote] = useState('')
+  const load = () => rpc('imara_admin_budget', { p_admin_password: password })
+    .then((d) => { setData(d); setLinks({ w: d.worksheet || '', p: d.planner || '' }) }).catch((e) => setError(e.message))
+  useEffect(() => { load() }, [password]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (error) return <div className="admin"><div className="error-note">{error}</div></div>
+  if (!data) return <div className="admin"><p className="small muted">Loading…</p></div>
+  const rows = data.rows || []
+  const groups = {}
+  rows.forEach((r) => {
+    const key = r.is_mentor ? 'mentors' : (r.mentor_id || 'none')
+    const name = r.is_mentor ? 'Mentors (the Trybe Leader confirms)' : (r.mentor_name ? `${r.mentor_name}'s team` : 'No mentor (you confirm these)')
+    ;(groups[key] = groups[key] || { key, name, rows: [] }).rows.push(r)
+  })
+  const list = Object.values(groups).sort((a, b) => a.name.localeCompare(b.name))
+  const conf = (arr) => arr.filter((r) => r.status === 'confirmed').length
+  const total = rows.length
+  const confirmedAll = conf(rows)
+  const review = async (r, ok) => {
+    try { await rpc('imara_admin_budget_review', { p_admin_password: password, p_woman_id: r.woman_id, p_confirm: ok, p_note: ok ? null : 'Please show your mentor again.' }); await load() } catch (e) { setError(e.message) }
+  }
+  const saveLinks = async () => {
+    try { await rpc('imara_admin_budget_links', { p_admin_password: password, p_worksheet: links.w, p_planner: links.p }); setNote('Links saved.'); setTimeout(() => setNote(''), 2000) } catch (e) { setError(e.message) }
+  }
+  const COL = { confirmed: ['Confirmed', '#EAF3DE', '#27500A'], ready: ['Ready', '#FDF0D6', '#633806'], not_yet: ['Not yet', '#FDF0D6', '#633806'], none: ['Not started', '#F0DCC6', '#4C050B'] }
+  return (
+    <div className="admin">
+      <b style={{ fontSize: 15 }}>January budgets · {confirmedAll} of {total} confirmed</b>
+      <p className="tiny muted" style={{ margin: '4px 0 12px' }}>Women fill in by {data.ready_by ? new Date(data.ready_by).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '-'}. Mentors confirm by {data.confirm_by ? new Date(data.confirm_by).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }) : '-'}.</p>
+      {list.map((g) => {
+        const c = conf(g.rows); const pct = Math.round((100 * c) / g.rows.length); const waiting = g.rows.filter((r) => r.status === 'ready').length
+        return (
+          <div key={g.key} className="card" style={{ marginBottom: 10, padding: 12 }}>
+            <button type="button" onClick={() => setOpenKey(openKey === g.key ? null : g.key)} style={{ all: 'unset', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 8 }}>
+              <span style={{ fontSize: 14 }}><b>{g.name}</b><br /><span className="tiny muted">{g.rows.length} women · {c} confirmed · {waiting} waiting</span></span>
+              <b style={{ fontSize: 13, padding: '2px 9px', borderRadius: 9, background: pct >= 70 ? '#EAF3DE' : pct >= 30 ? '#FDF0D6' : '#F0DCC6', color: pct >= 70 ? '#27500A' : pct >= 30 ? '#633806' : '#4C050B' }}>{pct}%</b>
+            </button>
+            {openKey === g.key && g.rows.map((r) => {
+              const [label, bg, fg] = COL[r.status] || COL.none
+              return (
+                <div key={r.woman_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderTop: '1px solid var(--line)', padding: '8px 0', marginTop: 8 }}>
+                  <span style={{ fontSize: 13.5 }}>{r.first_name}{r.note ? <span className="tiny muted"> · "{r.note}"</span> : null}</span>
+                  <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 9, background: bg, color: fg }}>{label}</span>
+                    {r.status !== 'confirmed' && <button type="button" className="btn btn-sm btn-soft" onClick={() => review(r, true)}>Confirm</button>}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )
+      })}
+      <div className="panel" style={{ marginTop: 14 }}>
+        <div className="small" style={{ fontWeight: 700 }}>Links women see on their screen</div>
+        <input className="input" placeholder="Worksheet link" value={links.w} onChange={(e) => setLinks({ ...links, w: e.target.value })} style={{ width: '100%', boxSizing: 'border-box', marginTop: 8 }} />
+        <input className="input" placeholder="Budget Planner link" value={links.p} onChange={(e) => setLinks({ ...links, p: e.target.value })} style={{ width: '100%', boxSizing: 'border-box', marginTop: 8 }} />
+        <button type="button" className="btn btn-sm btn-primary" style={{ marginTop: 8 }} onClick={saveLinks}>Save links</button>
+        {note && <span className="tiny" style={{ marginLeft: 8, color: 'var(--green)' }}>{note}</span>}
+        <p className="tiny muted" style={{ marginTop: 6 }}>A button only shows for a link you have filled in.</p>
+      </div>
     </div>
   )
 }
