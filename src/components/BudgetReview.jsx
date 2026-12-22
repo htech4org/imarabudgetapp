@@ -52,17 +52,20 @@ export default function BudgetReview({ womanId, onError }) {
               <div style={{ marginTop: 10 }}>
                 <p className="tiny muted" style={{ margin: '0 0 6px' }}>Tick what you saw on her worksheet.</p>
                 {TICKS.map((t, i) => (
-                  <label key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13.5, padding: '5px 0' }}>
-                    <input type="checkbox" checked={ticks[i]} onChange={() => setTicks((a) => a.map((v, j) => (j === i ? !v : v)))} />
+                  <button key={t} type="button" onClick={() => setTicks((a) => a.map((v, j) => (j === i ? !v : v)))}
+                    style={{ all: 'unset', cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, padding: '7px 0', width: '100%', boxSizing: 'border-box' }}>
+                    <span style={{ flex: '0 0 22px', width: 22, height: 22, borderRadius: 6, border: '2px solid #DD8E0D', background: ticks[i] ? '#639922' : 'transparent', borderColor: ticks[i] ? '#639922' : '#DD8E0D', color: '#fff', fontSize: 14, fontWeight: 700, lineHeight: '18px', textAlign: 'center' }}>{ticks[i] ? '✓' : ''}</span>
                     <span>{t}</span>
-                  </label>
+                  </button>
                 ))}
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} placeholder="If not yet: tell her what to fix"
                   style={{ width: '100%', boxSizing: 'border-box', margin: '8px 0', border: '1px solid var(--line)', borderRadius: 10, padding: 8, fontSize: 13.5, fontFamily: 'inherit' }} />
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" className="btn btn-sm" disabled={busy || !ticks.every(Boolean)} onClick={() => review(r, true)}
-                    style={{ background: ticks.every(Boolean) ? '#639922' : undefined, color: ticks.every(Boolean) ? '#fff' : undefined }}>Confirm. She gets 20 points</button>
-                  <button type="button" className="btn btn-sm btn-soft" disabled={busy} onClick={() => review(r, false)}>Not yet</button>
+                  <button type="button" disabled={busy || !ticks.every(Boolean)} onClick={() => review(r, true)}
+                    style={{ flex: 1, border: 0, borderRadius: 12, padding: '12px 10px', fontSize: 14, fontWeight: 700, cursor: ticks.every(Boolean) ? 'pointer' : 'not-allowed', background: ticks.every(Boolean) ? '#639922' : '#5a4a44', color: ticks.every(Boolean) ? '#fff' : '#d9c8bd' }}>
+                    {ticks.every(Boolean) ? 'Confirm. She gets 20 points' : 'Tick all three to confirm'}</button>
+                  <button type="button" disabled={busy} onClick={() => review(r, false)}
+                    style={{ border: 0, borderRadius: 12, padding: '12px 14px', fontSize: 14, fontWeight: 600, cursor: 'pointer', background: '#F0DCC6', color: '#4C050B' }}>Not yet</button>
                 </div>
               </div>
             )}
