@@ -1,3 +1,4 @@
+import { PAY_LINK } from './lib/payment'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { rpc, configured } from './lib/supabase'
 import { today, totals, byBuildLine } from './lib/calc'
@@ -604,7 +605,7 @@ export default function App() {
   // Everything else is locked until IMARA confirms payment.
   const upgradeCard = (() => {
     const phase = freeInfo?.pay_phase
-    const link = typeof renewalInfo?.link === 'string' && renewalInfo.link.startsWith('https://') ? renewalInfo.link : null
+    const link = PAY_LINK
     return (
       <div className="card" style={{ textAlign: 'center' }}>
         <b>Ready to build this with sisters?</b>
