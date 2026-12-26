@@ -1,3 +1,4 @@
+import { PAY_LINK } from '../lib/payment'
 const MONTHS = ['January','February','March','April','May','June','July','August',
   'September','October','November','December']
 
@@ -17,7 +18,7 @@ function longDate(iso) {
 export default function Locked({ firstName, info, busy, onCheckAgain, onSignOut }) {
   const expired = info?.status === 'expired'
   const isMentor = Boolean(info?.is_mentor)
-  const link = typeof info?.link === 'string' && info.link.startsWith('https://') ? info.link : null
+  const link = PAY_LINK
 
   let noLinkNote = null
   if (info && !link) {
@@ -57,7 +58,7 @@ export default function Locked({ firstName, info, busy, onCheckAgain, onSignOut 
               rel="noopener noreferrer"
               style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
             >
-              Pay on Selar
+              Pay on the IMARA app
             </a>
           ) : (
             <div className="card">

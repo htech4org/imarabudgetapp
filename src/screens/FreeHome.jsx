@@ -1,3 +1,4 @@
+import { PAY_LINK } from '../lib/payment'
 import { useEffect, useState } from 'react'
 import { CSS, properName } from './Home'
 import { rpc } from '../lib/supabase'
@@ -30,7 +31,7 @@ export default function FreeHome({
   const name = properName(firstName)
   const past = Boolean(info?.ever_paid)
   const phase = info?.pay_phase
-  const link = typeof renewalInfo?.link === 'string' && renewalInfo.link.startsWith('https://') ? renewalInfo.link : null
+  const link = PAY_LINK
   const summit = typeof info?.summit_link === 'string' && info.summit_link.startsWith('https://') ? info.summit_link : null
 
   let noLinkNote = null

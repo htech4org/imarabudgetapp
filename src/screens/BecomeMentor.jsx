@@ -1,3 +1,4 @@
+import { CERT_LINK } from '../lib/payment'
 import { useEffect, useState } from 'react'
 import { rpc } from '../lib/supabase'
 import { CSS } from './Home'
@@ -72,6 +73,11 @@ export default function BecomeMentor({ womanId, onDone }) {
             <span style={soft}>Applied with an average of</span><b style={{ fontSize: 18 }}>{st.applied_avg ?? average}%</b>
           </div>
           {st.reason && <div style={card}><div style={soft}>Your line</div><p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5 }}>{st.reason}</p></div>}
+          <div style={card}>
+            <div style={soft}>Your mentor certificate</div>
+            <p style={{ margin: '4px 0 10px', fontSize: 14, lineHeight: 1.5 }}>Your mentor certificate is ₦5,000. You can make your payment here.</p>
+            <a href={CERT_LINK} target="_blank" rel="noopener noreferrer" style={{ ...btn, display: 'block', boxSizing: 'border-box', textAlign: 'center', textDecoration: 'none', background: '#4C050B', color: '#fff' }}>Pay for my certificate</a>
+          </div>
           {error && <div className="error-note">{error}</div>}
           <button type="button" disabled={busy} style={{ ...btn, background: 'transparent', color: '#4C050B', border: '1px solid #4C050B' }}
             onClick={() => act('imara_mentor_interest_withdraw', { p_woman_id: womanId })}>Take me off the list</button>
