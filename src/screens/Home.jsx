@@ -1,3 +1,4 @@
+import { PAY_LINK, PAY_NOTE } from '../lib/payment'
 import { useEffect, useState } from 'react'
 import { CREED } from '../lib/constants'
 import SurveyTile, { useSurveyOpen } from '../components/SurveyCard'
@@ -337,13 +338,13 @@ function RenewalNote({ renewal }) {
   const [y, m, d] = String(renewal.paid_until).slice(0, 10).split('-')
   const when = `${Number(d)} ${MONTHS[Number(m) - 1]}`
   const left = renewal.daysLeft
-  const link = typeof renewal.link === 'string' && renewal.link.startsWith('https://') ? renewal.link : null
+  const link = PAY_LINK
   return (
     <div className="home-renew">
       <div>
         <b>{left <= 1 ? 'your access ends tomorrow' : `your access ends in ${left} days`}</b>
         <small>
-          Renew before {when} to keep going.
+          Renew before {when} to keep going. {PAY_NOTE}
           {!link && !renewal.is_mentor && (renewal.mentor_name
             ? ` Your mentor ${renewal.mentor_name} will send you your payment link.`
             : '')}
